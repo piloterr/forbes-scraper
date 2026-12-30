@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Forbes Scraper API by Piloterr – scrape Forbes data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=forbes-scraper"><img src="images/banner.png" alt="Forbes Scraper API by Piloterr – scrape Forbes data as JSON" width="100%"></a>
 </p>
 
 # Forbes Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=forbes-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Forbes Scraper API** lets you extract public data from Forbes as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Forbes Article API** — Read one Forbes story: headline, byline, timestamps, and paragraphs.
-- **Forbes Search API** — List Forbes stories from the front page or a keyword.
+- **Forbes Article API** — Read a Forbes article from its URL as JSON: headline, summary, authors, dates, section, image and body paragraphs, for research and monitoring.
+- **Forbes Search API** — List Forbes headlines with their links from the home page or any Forbes page, optionally filtered by keyword, to follow business news coverage.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Forbes Article API](#forbes-article-api) | `/v2/forbes/article` | 200 | Read one Forbes story |
-| [Forbes Search API](#forbes-search-api) | `/v2/forbes/search` | 200 | List Forbes stories from the front page or a keyword. |
+| [Forbes Article API](#forbes-article-api) | `/v2/forbes/article` | 200 | Read a Forbes article from its URL as JSON |
+| [Forbes Search API](#forbes-search-api) | `/v2/forbes/search` | 200 | List Forbes headlines with their links from the home page or any Forbes page, optionally filtered by keyword, to follow business news coverage. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=forbes-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Forbes Article API
 
-Read one Forbes story: headline, byline, timestamps, and paragraphs.
+Read a Forbes article from its URL as JSON: headline, summary, authors, dates, section, image and body paragraphs, for research and monitoring.
 
 `GET | POST https://api.piloterr.com/v2/forbes/article` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Forbes story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Forbes article URL. |
+| `query` | string | ✅ | Full URL of a forbes.com article, or its path starting with a slash, such as a url value returned by Forbes Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/forbes/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.forbes.com",
+        "query": "https://www.forbes.com/sites/alexknapp/2026/11/11/the-forbes-cio-next-list-2026/",
     },
     timeout=120,
 )
@@ -84,10 +84,17 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type ForbesArticle = {
   url?: string;
   title?: string;
+  description?: string;
+  authors?: string[];
+  published_at?: string;
+  updated_at?: string;
+  section?: string;
+  image_url?: string;
+  paragraphs?: string[];
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.forbes.com",
+  "query": "https://www.forbes.com/sites/alexknapp/2026/11/11/the-forbes-cio-next-list-2026/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/forbes/article?${params}`, {
@@ -108,18 +115,29 @@ POST https://api.piloterr.com/v2/forbes/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.forbes.com"}
+{"query": "https://www.forbes.com/sites/alexknapp/2026/11/11/the-forbes-cio-next-list-2026/"}
 ```
 </details>
 
 ### Output example
 
-Example response from the API reference, abridged — real values depend on the page you scrape.
+Response shape with placeholder values — field names follow the API reference.
 
 ```json
 {
-  "url": "https://www.forbes.com",
-  "title": "Meet The Forbes 30 Under 30 Class Of 2027"
+  "url": "example",
+  "title": "example",
+  "description": "example",
+  "authors": [
+    "example"
+  ],
+  "published_at": "example",
+  "updated_at": "example",
+  "section": "example",
+  "image_url": "example",
+  "paragraphs": [
+    "example"
+  ]
 }
 ```
 
@@ -127,12 +145,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
+| `url` | string | URL of the article that was read. |
+| `title` | string | Headline of the article. |
+| `description` | string | Short summary published with the article, when present. |
+| `authors` | string[] | Names of the authors, when the page credits them. |
+| `published_at` | string | Publication date and time as given by the page, when present. |
+| `updated_at` | string | Date and time of the last update as given by the page, when present. |
+| `section` | string | Section of the site the article belongs to, when present. |
+| `image_url` | string | URL of the main image, when present. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
 
 ## Forbes Search API
 
-List Forbes stories from the front page or a keyword.
+List Forbes headlines with their links from the home page or any Forbes page, optionally filtered by keyword, to follow business news coverage.
 
 `GET | POST https://api.piloterr.com/v2/forbes/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -140,8 +165,8 @@ List Forbes stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Forbes URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Keyword matched against the headlines of the Forbes home page, or a full forbes.com URL whose article links you want. Leave empty for the home page. Several words must all appear in the headline. |
+| `page` | number | — | Page of the result list, starting at 1, with 20 links per page. |
 
 ### Python example
 
@@ -154,7 +179,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/forbes/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.forbes.com",
+        "query": "class",
     },
     timeout=120,
 )
@@ -182,7 +207,7 @@ type ForbesSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.forbes.com",
+  "query": "class",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/forbes/search?${params}`, {
@@ -203,7 +228,7 @@ POST https://api.piloterr.com/v2/forbes/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.forbes.com"}
+{"query": "class"}
 ```
 </details>
 
@@ -215,7 +240,11 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.forbes.com",
+      "url": "https://www.forbes.com/sites/forbesvideo/2026/08/19/forbes-daily-briefing/",
+      "title": "Forbes Daily Briefing Video Series"
+    },
+    {
+      "url": "https://www.forbes.com/sites/alexyork/2026/11/30/meet-the-under-30-class-of-2027/",
       "title": "Meet The Forbes 30 Under 30 Class Of 2027"
     }
   ],
@@ -233,10 +262,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Links found on the page. Each has title (headline), url (article address) and, when the link holds a picture, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (links returned), total_results, total_pages and next (null for this endpoint). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -270,7 +299,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Forbes plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Forbes plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=forbes-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -286,11 +315,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/forbes/article` **200**, `/v2/forbes/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/forbes/article` **200**, `/v2/forbes/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=forbes-scraper) for plans.
 
 ### What data does the Forbes API return?
 
-Each endpoint returns structured JSON: **Forbes Article** — `url`, `title`; **Forbes Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **Forbes Article** — `url`, `title`, `description`, `authors`, `published_at`, `updated_at`; **Forbes Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Forbes results?
 
@@ -329,20 +358,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=forbes-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=forbes-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=forbes-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=forbes-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Forbes is a trademark of its respective owner. This repository is not affiliated with or endorsed by Forbes. Examples are released under the MIT license.</sub>

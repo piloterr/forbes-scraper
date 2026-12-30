@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node article.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.forbes.com",
+  "query": "https://www.forbes.com/sites/alexknapp/2026/11/11/the-forbes-cio-next-list-2026/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/forbes/article?${params}`, {

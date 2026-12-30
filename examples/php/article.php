@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://www.forbes.com',
+    'query' => 'https://www.forbes.com/sites/alexknapp/2026/11/11/the-forbes-cio-next-list-2026/',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/forbes/article?' . $params);

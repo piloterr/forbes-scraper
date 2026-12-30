@@ -14,7 +14,7 @@ public class ArticleExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://www.forbes.com");
+        String query = "query=" + enc("https://www.forbes.com/sites/alexknapp/2026/11/11/the-forbes-cio-next-list-2026/");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/forbes/article?" + query))
